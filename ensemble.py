@@ -305,8 +305,9 @@ def main():
     # InriaDataset
         ds_image_size_second   = 416
         # batch_size_second      = 8
-        train_loader_second = torch.utils.data.DataLoader(InriaDataset(img_dir='./dataset',
-                                                                lab_dir='./dataset/labels',
+        IMG_FOLDER = './inria_train'
+        train_loader_second = torch.utils.data.DataLoader(InriaDataset(img_dir=IMG_FOLDER,
+                                                                lab_dir=IMG_FOLDER + '/labels',
                                                                 max_lab=20,
                                                                 imgsize=ds_image_size_second,
                                                                 shuffle=True),
@@ -356,7 +357,7 @@ def main():
     if(retrain_gan):
         PATH = checkpoint_path
         #
-        checkpoint = torch.load(PATH)
+        checkpoint = torch.load(PATH, weights_only=False)
         epoch_start = checkpoint['epoch']
         start_epoch = epoch_start
         latent_shift_gan = checkpoint['latent_shift_gan'].to(device).requires_grad_(True)
