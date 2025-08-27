@@ -436,13 +436,21 @@ def train_rowPtach(method_num, generator
                 namesfile = 'pytorchYOLOv4/data/coco.names'
                 class_names = load_class_names(namesfile)
                 # sample first image
-                bbox = bboxes[b]
+                if ("yolov5" in model_name or "yolov8" in model_name or "yolov9" in model_name or "yolov10" in model_name):
+                    bbox = bboxes[b].boxes
+                else:
+                    bbox = bboxes[b]
                 # print("bbox : "+str(bbox))
                 for box in bbox:
                     # print("box size : "+str(box.size()))
-                    cls_id = box[6].int()
-                    cls_name = class_names[cls_id]
-                    cls_conf = box[5]
+                    if ("yolov5" in model_name or "yolov8" in model_name or "yolov9" in model_name or "yolov10" in model_name):
+                        cls_id = box.cls.int()
+                        cls_name = class_names[cls_id]
+                        cls_conf = box.conf
+                    else:
+                        cls_id = box[6].int()
+                        cls_name = class_names[cls_id]
+                        cls_conf = box[5]
                     if(cls_id == cls_id_attacked):
                         if(model_name == "yolov2"):
                             x_center    = box[0]

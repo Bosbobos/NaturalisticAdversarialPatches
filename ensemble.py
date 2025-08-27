@@ -26,7 +26,6 @@ from PyTorchYOLOv3.detect import DetectorYolov3
 from pytorch_pretrained_detection import FasterrcnnResnet50, MaskrcnnResnet50
 from pytorchYOLOv4.demo import DetectorYolov4
 from adversarialYolo.demo import DetectorYolov2
-from adversarialYolo.train_patch import PatchTrainer
 from adversarialYolo.load_data import InriaDataset, PatchTransformer, PatchApplier
 from GANLatentDiscovery.utils import is_conditional
 from pathlib import Path
@@ -67,7 +66,7 @@ def main():
 
     model_name            = apt.model  # options : yolov2, yolov3, yolov4, fasterrcnn
     yolo_tiny             = apt.tiny      # hint    : only yolov3 and yolov4
-    dataset_second        = "inria"   # options : inria, test
+    dataset_second        = "gun"   # options : inria, test
     by_rectangle          = True      # True: The patch on the character is "rectangular". / False: The patch on the character is "square"
     # transformation options
     enable_rotation       = False
@@ -93,7 +92,7 @@ def main():
 
     start_epoch           = 1         # from what epoch to start training
     learning_rate         = apt.learning_rate      # training learning rate. (hint v3~v4(~0.02) v2(~0.01))
-    epoch_save            = 10001       # from how many A to save a checkpoint
+    epoch_save            = 25       # from how many A to save a checkpoint
     cls_id_attacked       = 0         # the class attacked. (0: person). List: https://gist.github.com/AruniRC/7b3dadd004da04c80198557db5da4bda
     cls_id_generation     = apt.classBiggan       # the class generated at patch. (259: pomeranian) List: https://gist.github.com/yrevar/942d3a0ac09ec9e5eb3a
     alpha_latent          = 1.0       # weight latent space. z = (alpha_latent * z) + ((1-alpha_latent) * rand_z); std:0.99
@@ -306,6 +305,18 @@ def main():
         batch_size_second      = 16
         train_loader_second = torch.utils.data.DataLoader(InriaDataset(img_dir='./dataset/inria/Test/pos', 
                                                                 lab_dir='./dataset/inria/Train/pos/'+str(label_folder_name), 
+                                                                max_lab=20,
+                                                                imgsize=ds_image_size_second,
+                                                                shuffle=True),
+                                                    batch_size=batch_size_second,
+                                                    shuffle=True,
+                                                    num_workers=6)
+    elif(dataset_second == "gun"):
+        # InriaDataset
+        ds_image_size_second   = 416
+        batch_size_second      = 16
+        train_loader_second = torch.utils.data.DataLoader(InriaDataset(img_dir='./gun_dataset',
+                                                                lab_dir='./gun_dataset/labels',
                                                                 max_lab=20,
                                                                 imgsize=ds_image_size_second,
                                                                 shuffle=True),

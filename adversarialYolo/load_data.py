@@ -1198,7 +1198,7 @@ class InriaDataset(Dataset):
             self.img_paths.append(os.path.join(self.img_dir, img_name))
         self.lab_paths = []
         for img_name in self.img_names:
-            lab_path = os.path.join(self.lab_dir, img_name).replace('.jpg', '.txt').replace('.png', '.txt')
+            lab_path = os.path.join(self.lab_dir, img_name)[::-1].replace('gpj.', 'txt.', 1).replace('gnp.', 'txt.', 1)[::-1]
             self.lab_paths.append(lab_path)
         self.max_n_labels = max_lab
 
@@ -1208,7 +1208,7 @@ class InriaDataset(Dataset):
     def __getitem__(self, idx):
         assert idx <= len(self), 'index range error'
         img_path = os.path.join(self.img_dir, self.img_names[idx])
-        lab_path = os.path.join(self.lab_dir, self.img_names[idx]).replace('.jpg', '.txt').replace('.png', '.txt')
+        lab_path = os.path.join(self.lab_dir, self.img_names[idx])[::-1].replace('gpj.', 'txt.', 1).replace('gnp.', 'txt.', 1)[::-1]
         image = Image.open(img_path).convert('RGB')
         if os.path.getsize(lab_path):       #check to see if label file contains data. 
             label = np.loadtxt(lab_path)
